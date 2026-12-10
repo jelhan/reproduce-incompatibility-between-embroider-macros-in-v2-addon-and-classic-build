@@ -1,0 +1,16 @@
+packages:
+  - addon/*
+  - apps/*
+
+# core-js@2 only prints a postinstall banner.
+allowBuilds:
+  core-js: false
+
+# Keep the bug target stable.
+overrides:
+  ember-auto-import: 2.13.1
+  '@embroider/macros': 1.21.4
+
+# To try the candidate fix, uncomment, then `pnpm install && pnpm clean:cache`.
+# patchedDependencies:
+#   ember-auto-import@2.13.1: patches/candidates/ember-auto-import@2.13.1.patch

@@ -1,0 +1,14 @@
+{
+  "name": "reproduce-embroider-macros-v2-addon-classic-build",
+  "private": true,
+  "description": "Reproduction: @embroider/macros template macros in a v2 addon are not evaluated when consumed by a classic ember-cli app via ember-auto-import 2.x",
+  "scripts": {
+    "build:addon": "pnpm --filter repro-addon build",
+    "test": "pnpm build:addon && pnpm --filter './apps/*' --no-bail --workspace-concurrency=1 test",
+    "test:classic": "pnpm build:addon && pnpm --filter classic test",
+    "test:embroider-webpack": "pnpm build:addon && pnpm --filter embroider-webpack test",
+    "test:vite-app": "pnpm build:addon && pnpm --filter vite-app test",
+    "clean:cache": "rm -rf apps/*/node_modules/.cache apps/*/dist apps/*/tmp"
+  },
+  "packageManager": "pnpm@11.28.13"
+}

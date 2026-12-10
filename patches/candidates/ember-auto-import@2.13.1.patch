@@ -1,0 +1,24 @@
+diff --git a/js/package.js b/js/package.js
+index 34562659e1edcd4018133780d4e90741786eaea1..b7c1c290e91b0be4cbb690087893e2ba65fde731 100644
+--- a/js/package.js
++++ b/js/package.js
+@@ -425,6 +425,11 @@ class Package {
+             let appRequire = createRequire((0, path_1.join)(this.root, 'package.json'));
+             templateCompilerPath = appRequire.resolve('ember-source/ember-template-compiler/index.js');
+         }
++        // PATCH (repro candidate fix): give v2 addon templates the same
++        // @embroider/macros AST transforms (macroCondition, macroGetOwnConfig, ...)
++        // that the JS side gets via macrosConfig.babelPluginConfig() below.
++        const { plugins: macroTemplateTransforms, setConfig: setMacroTemplateConfig, } = node_1.MacrosConfig.transforms();
++        setMacroTemplateConfig(macrosConfig);
+         const babelPluginPrecompile = ensureModuleApiPolyfill
+             ? [
+                 require.resolve('babel-plugin-htmlbars-inline-precompile'),
+@@ -447,6 +452,7 @@ class Package {
+                 {
+                     // As above, we present the AST transforms in reverse order
+                     // transforms: [...pluginInfo.plugins].reverse(),
++                    transforms: macroTemplateTransforms,
+                     compilerPath: require.resolve(templateCompilerPath),
+                     enableLegacyModules: [
+                         'ember-cli-htmlbars',
