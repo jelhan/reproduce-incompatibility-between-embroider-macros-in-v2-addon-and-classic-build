@@ -79,6 +79,10 @@ pnpm test:embroider-webpack     # ✅
 pnpm test:vite-app              # ✅
 ```
 
+## CI
+
+[.github/workflows/ci.yml](.github/workflows/ci.yml) runs each app's tests twice: once without and once with the candidate ember-auto-import patch (a 3 × 2 matrix). Only **classic (without EAI patch)** is expected to fail, so a red run is the expected state while the bug exists.
+
 ## Exploring fixes in ember-auto-import (`pnpm patch`)
 
 ### Try the candidate fix

@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.app }} (${{ matrix.patch && 'with' || 'without' }} EAI patch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [classic, embroider-webpack, vite-app]
+        patch: [false, true]
+    # Expected: only "classic (without EAI patch)" fails. That reproduces the bug.
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6 # version from package.json#packageManager
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Enable candidate ember-auto-import patch
+        if: matrix.patch
+        run: |
+          sed -i -E \
+            -e 's|^# (patchedDependencies:)$|\1|' \
+            -e 's|^# (  ember-auto-import@2\.13\.1: patches/candidates/)|\1|' \
+            pnpm-workspace.yaml
+          grep -A1 '^patchedDependencies:' pnpm-workspace.yaml
+
+      # The patched variant changes the lockfile (patch hash), so it cannot be frozen.
+      - run: pnpm install ${{ matrix.patch && '--no-frozen-lockfile' || '--frozen-lockfile' }}
+
+      - name: Show which ember-auto-import is installed
+        run: readlink -f node_modules/.pnpm/node_modules/ember-auto-import || true
+
+      - run: pnpm test:${{ matrix.app }}
